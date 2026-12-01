@@ -23,7 +23,7 @@ def parse_clock(value, start_clock: int) -> int:
 
 @dataclass
 class Event:
-    kind: str  # close_road, fail_station, repair_station, set_stock, add_order, demand_surge, agent_off
+    kind: str  # close_road, fail_station, repair_station, set_stock, add_order, demand_surge, agent_off, block_cell, comm_failure
     params: dict
     label: str = ""
 
@@ -46,6 +46,7 @@ class Scenario:
     vehicles: dict[str, Vehicle]
     events: list[Event] = field(default_factory=list)
     path: str = ""
+    silent: set[str] = field(default_factory=set)  # M5 roles whose messages are lost (communication failure)
 
 
 def clock(sc: Scenario, minutes: float) -> str:
@@ -89,6 +90,9 @@ def apply_event(sc: Scenario, ev: Event) -> tuple[Scenario, str]:
     elif ev.kind == "agent_off":
         new.agents[p["agent"]].shift_end = 0
         text = f"Agent {p['agent']} unavailable"
+    elif ev.kind == "comm_failure":
+        new.silent.add(p["role"])
+        text = f"Radio link to the {p['role']} team lost"
     elif ev.kind == "block_cell":
         new.kitchen.blocked.add(tuple(p["cell"]))
         text = f"Kitchen cell {p['cell']} blocked"

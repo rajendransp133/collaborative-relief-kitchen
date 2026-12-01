@@ -3,10 +3,12 @@
 A multi-agent AI system that prepares, packages and delivers relief meals after a disaster, and keeps working when demand jumps, a stove fails, rice runs short or a road closes.
 
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Status: in development](https://img.shields.io/badge/status-in%20development-orange)
+![Status: all modules implemented](https://img.shields.io/badge/status-all%20modules%20implemented-brightgreen)
 ![AI course, Group 14](https://img.shields.io/badge/AI%20course-Group%2014-6f42c1)
 
 Semester-wide project for the **Artificial Intelligence** course at IIT Bhubaneswar, Group 14.
+
+> **Full documentation:** [docs/README.md](docs/README.md) explains the whole system end to end: overview, setup, scenarios, every module, evaluation, a traced walkthrough, the visualiser, a code map and viva questions.
 
 ## Why this project
 
@@ -78,7 +80,7 @@ flowchart TB
 - **Infeasibility diagnosis.** Every constraint is tagged with a category: ingredients, equipment, staff, time or transport. When an order has no solution, a direct check per category runs first (stock, working equipment, staff on shift, open roads, critical-path time); if those pass, one category at a time is relaxed to find which one blocks the order. The report therefore says *why*, e.g. "order 12: transport (only route blocked) + time (deadline 14:00)".
 
 > [!TIP]
-> **M1 is implemented.** See [docs/module1.md](docs/module1.md) for the formulation and algorithms, and [docs/scenarios.md](docs/scenarios.md) for every scenario. The algorithms worth presenting are all in `relief_kitchen/algorithms/`; helpers live in `relief_kitchen/support/` and the visualiser in `relief_kitchen/viz/`. To try it, run `python -m relief_kitchen.viz` (Pygame visualiser; its Planning and Uncertainty pages, keys L and U, show Modules 2 and 3) or `python -m relief_kitchen.run --scenario configs/scenarios/infeasible.yaml` (text report).
+> **M1 is implemented.** See [docs/04-module1-search-csp.md](docs/04-module1-search-csp.md) for the formulation and algorithms, and [docs/03-world-and-scenarios.md](docs/03-world-and-scenarios.md) for every scenario. The algorithms worth presenting are all in `relief_kitchen/algorithms/`; helpers live in `relief_kitchen/support/` and the visualiser in `relief_kitchen/viz/`. To try it, run `python -m relief_kitchen.viz` (Pygame visualiser; its Planning and Uncertainty pages, keys L and U, show Modules 2 and 3) or `python -m relief_kitchen.run --scenario configs/scenarios/infeasible.yaml` (text report).
 >
 > ![Module 1 visualiser: kitchen page](docs/img/kitchen.png)
 
@@ -104,7 +106,7 @@ flowchart LR
 *Example meal plan. The rice and dal branches have no ordering constraint between them, so they run in parallel on two stoves; packaging waits for both, and loading also needs a free vehicle.*
 
 > [!TIP]
-> **M2 is implemented** (POP with causal links and threat resolution, plus a greedy scheduler). See [docs/module2.md](docs/module2.md). Run `python -m relief_kitchen.run --module m2`, or press `L` in the visualiser.
+> **M2 is implemented** (POP with causal links and threat resolution, a greedy scheduler, and local plan repair that pins every untouched step). See [docs/05-module2-planning.md](docs/05-module2-planning.md). Run `python -m relief_kitchen.run --module m2 --scenario configs/scenarios/stove_failure.yaml`, or press `L` in the visualiser.
 
 ### M3 — Reasoning under uncertainty
 
@@ -114,7 +116,7 @@ flowchart LR
 - **Provenance.** Every fact is tagged `confirmed` (an observed shortage), `estimated` (uncertain current inventory) or `forecast` (predicted future demand), and the tag travels with it into plans, rewards and explanations.
 
 > [!TIP]
-> **M3 is implemented** (Bayesian belief updates, analytical and Monte Carlo plan risk, contingencies). See [docs/module3.md](docs/module3.md). Run `python -m relief_kitchen.run --module m3`, or press `U` in the visualiser. Every scenario is explained in [docs/scenarios.md](docs/scenarios.md).
+> **M3 is implemented** (Bayesian belief updates, analytical and Monte Carlo plan risk, contingencies, per-order success probability, confirmed / estimated / forecast provenance and a demand forecast). See [docs/06-module3-uncertainty.md](docs/06-module3-uncertainty.md). Run `python -m relief_kitchen.run --module m3`, or press `U` in the visualiser. Every scenario is explained in [docs/03-world-and-scenarios.md](docs/03-world-and-scenarios.md).
 
 ### M4 — Cooperative multi-agent reinforcement learning
 
@@ -123,7 +125,10 @@ flowchart LR
 - **Algorithms.** Independent Q-learning first, then value decomposition (VDN, QMIX) and a centralised-critic actor–critic (MAPPO), all trained centrally and executed decentrally.
 - **Baselines.** Fixed task allocation, greedy nearest-task selection, and independent agents with no coordination.
 
-Shared team reward (weights to be tuned experimentally):
+> [!TIP]
+> **M4 is implemented** in its simplest explainable form: tabular **independent Q-learning** in a small task-division world (masked actions, shared team reward, stove failure and a leaving cook in half the episodes), compared with fixed, greedy and random agents. VDN / QMIX / MAPPO below are not built. See [docs/07-module4-marl.md](docs/07-module4-marl.md). Run `python -m relief_kitchen.run --module m4`.
+
+Shared team reward (the weights actually used are in `relief_kitchen/marl/reward.py`):
 
 | Rewarded | Penalised |
 |---|---|
@@ -154,6 +159,9 @@ Shared team reward (weights to be tuned experimentally):
   ```
 
 - **Explanations.** When an order can't be met as requested, the coordinator states the cause (from M1's diagnosis and M3's evidence), the affected recipients, and a safe alternative.
+
+> [!TIP]
+> **M5 is implemented** with rule-based role agents that read M1–M4 outputs and speak only when something changed. The coordinator triggers plan repair, detects lost communication, and explains every rejected or changed order with a CSP-checked safe alternative. An LLM (optional, `ANTHROPIC_API_KEY`) may only reword the final notice. See [docs/08-module5-genai.md](docs/08-module5-genai.md). Run `python -m relief_kitchen.run --module m5 --scenario configs/scenarios/combined.yaml`.
 
 ## Putting it together: a road closure
 
@@ -193,7 +201,7 @@ sequenceDiagram
 | Vehicles and roads | Capacity and position; road edges with travel time and open or blocked status |
 | Destinations | Shelters (approximate head count), hospital (medical priority) |
 
-Scenarios are YAML files describing the map, agents, stock, orders and a timeline of events, and are run with fixed seeds for reproducibility. The environment follows the PettingZoo parallel API so the MARL code can use standard tooling.
+Scenarios are YAML files describing the map, agents, stock, orders and a timeline of events, and are run with fixed seeds for reproducibility. M4 uses its own small task-division environment built from the same scenario (`relief_kitchen/marl/env.py`).
 
 **Disruptions modelled:** demand surges, ingredient shortages, equipment failures, unavailable staff, blocked passages inside the kitchen, road closures, urgent medical orders and communication failures.
 
@@ -208,6 +216,8 @@ Every scenario is run under several setups:
 | Fixed allocation | Tasks assigned once at the start and never revised |
 | Greedy nearest-task | Each agent takes the closest unclaimed task |
 | Ablations | No plan repair (replan from scratch), no uncertainty model (point estimates), no messages |
+
+What is built: *full system* vs *fixed allocation* (the initial plan is never revised) on every scenario, and *independent* (random), *greedy* and *fixed* agents vs the learned policy in M4. The ablations are not run.
 
 Scenarios cover demand surges, ingredient shortages, equipment failures, unavailable staff, blocked passages, road closures, urgent medical orders, dietary restrictions, communication failures, and the combined scenario above. The central question is whether the system recovers when its original allocation or plan stops being valid.
 
@@ -232,7 +242,10 @@ J = \frac{\left(\sum_{i=1}^{n} x_i\right)^2}{n \sum_{i=1}^{n} x_i^2},
 
 $J = 1$ when every shelter receives the same share of its need, and it falls toward $1/n$ as supply concentrates on a single site.
 
-## Repository structure (planned)
+> [!TIP]
+> **The evaluation is implemented** (coordinated system vs a never-revised plan on all 11 scenarios, plus the M4 policy comparison). Run `python -m relief_kitchen.evaluation`; results go to [docs/results.md](docs/results.md), method in [docs/09-evaluation.md](docs/09-evaluation.md). The coordinated system matches or beats the fixed plan in 10 of 11 scenarios with zero diet errors and zero collisions. The exception, demand surge, is explained there.
+
+## Repository structure
 
 ```text
 collaborative-relief-kitchen/
@@ -244,9 +257,9 @@ collaborative-relief-kitchen/
 │   ├── viz/                # Pygame visualiser
 │   ├── planning/           # M2: partial-order planner, scheduler, plan repair
 │   ├── uncertainty/        # M3: belief models, risk estimates, contingencies
-│   ├── genai/              # M5: role agents, coordinator, message bus
-│   └── evaluation/         # metrics, experiment runner, plots
-├── notebooks/              # exploration and result analysis
+│   ├── marl/               # M4: task-division environment, team reward, independent Q-learning, baselines
+│   ├── genai/              # M5: role agents, coordinator, explanations, optional LLM wording
+│   └── evaluation/         # metrics and the coordinated-vs-fixed comparison
 ├── tests/
 ├── docs/                   # report, diagrams, interface notes
 ├── requirements.txt
@@ -255,8 +268,6 @@ collaborative-relief-kitchen/
 
 ## Getting started
 
-> [!NOTE]
-> Modules 1–3 work today; M4, M5 and the evaluation runner are still planned. The "planned entry points" below describe the intended interface for those.
 
 ```bash
 git clone https://github.com/<your-username>/collaborative-relief-kitchen.git
@@ -266,7 +277,7 @@ source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Modules 1–3 (available now):
+Every module ([docs/02-setup-and-commands.md](docs/02-setup-and-commands.md) covers every command, option and key):
 
 ```bash
 # M1 text report: routes, CSP schedule, MAPF stats and infeasibility diagnosis for each timeline step
@@ -276,6 +287,15 @@ python -m relief_kitchen.run --scenario configs/scenarios/infeasible.yaml
 python -m relief_kitchen.run --module m2
 python -m relief_kitchen.run --module m3 --scenario configs/scenarios/stove_failure.yaml
 
+# M4 independent Q-learning vs fixed / greedy / random agents
+python -m relief_kitchen.run --module m4
+
+# M5 role-agent messages and explanations (offline; an LLM only rewords if ANTHROPIC_API_KEY is set)
+python -m relief_kitchen.run --module m5 --scenario configs/scenarios/combined.yaml
+
+# Evaluation: every scenario, coordinated vs fixed plan, plus M4 -> docs/results.md
+python -m relief_kitchen.evaluation
+
 # Pygame visualiser: Kitchen, Delivery, Overview (M1), Planning (M2) and Uncertainty (M3) pages
 python -m relief_kitchen.viz --scenario configs/scenarios/road_closure.yaml
 
@@ -283,38 +303,31 @@ python -m relief_kitchen.viz --scenario configs/scenarios/road_closure.yaml
 pytest -q
 ```
 
-Planned entry points:
 
-```bash
-# Compare all setups across all scenarios
-python -m relief_kitchen.evaluation.compare --methods full independent fixed greedy
-```
-
-M5 needs an LLM with tool calling (a hosted API or a local model); configuration will be documented with that module.
-
-### Tech stack (planned)
+### Tech stack
 
 | Area | Tools |
 |---|---|
-| Core and graphs | Python, NumPy, [NetworkX](https://networkx.org/) |
-| CSP | Own backtracking solver; [OR-Tools CP-SAT](https://developers.google.com/optimization) to cross-check larger instances |
-| Probabilistic reasoning | [pgmpy](https://pgmpy.org/), SciPy |
-| MARL | PyTorch, [PettingZoo](https://pettingzoo.farama.org/) parallel API |
-| GenAI | An LLM with tool calling, hosted or local |
-| Evaluation | pandas, Matplotlib, pytest |
+| Core, graphs, search, CSP | Python standard library only: own A\*, space-time A\*, AC-3 / backtracking CSP |
+| Planning, uncertainty | Own POP, plan repair, Bayes updates and Monte Carlo (seeded `random`) |
+| MARL | Tabular independent Q-learning in pure Python (no PyTorch needed) |
+| GenAI | Rule-based role agents; optional Claude API (`anthropic`) for rewording only |
+| Scenarios, UI, tests | PyYAML, Pygame, pytest |
+
+Everything is dependency-light on purpose: each algorithm is small enough to read and explain.
 
 ## Roadmap
 
-- [ ] **Environment:** kitchen grid, road network, scenario format, event generator, PettingZoo wrapper
-- [x] **M1:** A\* and multi-agent paths, road routing, CSP model, infeasibility diagnosis ([details](docs/module1.md))
-- [x] **M2:** action schema, partial-order planner (causal links, threat resolution), greedy scheduler ([details](docs/module2.md))
-- [ ] **M2 (remaining):** local plan repair
-- [x] **M3:** Bayesian belief updates, analytical and Monte Carlo plan risk, stock checks against M1, contingencies ([details](docs/module3.md))
-- [ ] **M3 (remaining):** Beta–Bernoulli equipment models, road/travel-time Bayesian network, demand beliefs, provenance tags
-- [ ] **M4:** reward design, IQL baseline, VDN / QMIX / MAPPO, comparison with heuristic baselines
-- [ ] **M5:** role agents, message protocol, coordinator replanning loop, explanations
-- [ ] **Integration:** full pipeline on the combined scenario
-- [ ] **Evaluation and report:** all scenarios × all setups, ablations, final report and demo
+- [x] **Environment:** kitchen grid, road network, YAML scenarios with disruption events (no PettingZoo wrapper; M4 has its own small environment)
+- [x] **M1:** A\* and multi-agent paths, road routing, CSP model, infeasibility diagnosis ([details](docs/04-module1-search-csp.md))
+- [x] **M2:** action schema, partial-order planner (causal links, threat resolution), greedy scheduler, local plan repair ([details](docs/05-module2-planning.md))
+- [x] **M3:** Bayesian belief updates, plan risk, contingencies, per-order success probability, provenance tags, demand forecast ([details](docs/06-module3-uncertainty.md))
+- [ ] **M3 (not built):** Beta–Bernoulli equipment models, road/travel-time Bayesian network
+- [x] **M4:** reward design, independent Q-learning, comparison with fixed / greedy / random baselines ([details](docs/07-module4-marl.md))
+- [ ] **M4 (not built):** VDN / QMIX / MAPPO
+- [x] **M5:** role agents, message format, coordinator replanning loop, explanations with checked alternatives ([details](docs/08-module5-genai.md))
+- [x] **Integration:** full pipeline on the combined scenario (`configs/scenarios/combined.yaml`)
+- [x] **Evaluation:** all scenarios, coordinated vs fixed plan, M4 vs baselines ([details](docs/09-evaluation.md), [results](docs/results.md))
 
 ## Team
 

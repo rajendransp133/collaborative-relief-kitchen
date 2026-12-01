@@ -1,0 +1,11 @@
+extends: base.yaml
+name: Communication failure
+description: >
+  The radio link to the logistics team drops just before a road closes. The coordinator notices the
+  missing updates, keeps the last known plan for logistics and asks for a runner to confirm.
+network:
+  roads:
+    R14: [J3, hospital, 30]
+events:
+  - {kind: comm_failure, role: logistics, label: "Radio link to logistics lost"}
+  - {kind: close_road, road: R7, label: "Landslide blocks R7 (J4 - hospital)"}

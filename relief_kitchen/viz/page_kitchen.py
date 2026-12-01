@@ -122,9 +122,7 @@ def draw_kitchen_map(st: ViewState, s, r, rect: pygame.Rect, detailed: bool = Fa
             if grid.rows[rr][cc] == "#":
                 draw_rect(s, MAP_BG, cr)
                 continue
-            zone = tints.get((rr, cc))
-            draw_rect(s, ZONE_TINT[zone] if zone else SURFACE, cr)
-            draw_rect(s, GRID, cr, 1)
+            draw_rect(s, SURFACE, cr)  # one plain floor: no zone paint, no cell grid
     for stn in grid.stations.values():
         cr = pygame.Rect(ox + stn.cell[1] * cell + 2, oy + stn.cell[0] * cell + 2, cell - 4, cell - 4)
         if stn.failed:
@@ -222,10 +220,10 @@ def draw_floor(st, s, r, box, cell_rect, centre, pitch):
             if grid.rows[rr][cc] == "#" and (rr, cc) not in station_cells:
                 outer = rr in (0, grid.height - 1) or cc in (0, grid.width - 1)
                 if not outer:
-                    draw_rect(s, WALL, cr)
+                    draw_rect(s, WALL, pygame.Rect(cr.x, cr.y, pitch, pitch))
                 continue
-            zone = tints.get((rr, cc))
-            draw_rect(s, ZONE_TINT[zone] if zone else SURFACE, cr)
+            # floor cells tile without gaps, so the floor reads as one surface rather than a grid
+            draw_rect(s, SURFACE, pygame.Rect(cr.x, cr.y, pitch, pitch))
             if (rr, cc) in grid.blocked:
                 draw_line(s, ERROR, cr.topleft, cr.bottomright, 2)
 

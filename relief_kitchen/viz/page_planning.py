@@ -171,13 +171,14 @@ def draw_schedule(st: ViewState, s, sc, plan, times, box):
     for sid in steps:
         y = top + rows.index(op_of(sid)) * rh
         bar = pygame.Rect(tx(times[sid]) + 1, y + 6, max(2, tx(times[sid] + duration(sid)) - tx(times[sid]) - 2), rh - 12)
-        _fill, strong = step_colors(sc, sid)
-        draw_rect(s, strong, bar, border_radius=3)
-        if text_width(sid, 11) < bar.width - 8:
-            text(s, sid, (bar.x + 6, bar.centery), 11, SURFACE, True, anchor="midleft")
+        fill, strong = step_colors(sc, sid)
+        draw_rect(s, fill, bar, border_radius=4)  # pale station tint, its colour only on the edge
+        draw_rect(s, strong, bar, 1, border_radius=4)
+        if text_width(sid, 12) < bar.width - 8:
+            text(s, sid, (bar.x + 8, bar.centery), 12, INK, anchor="midleft", weight="medium")
         st.hover.append((bar, "pstep", sid))
     x = tx(span)
-    draw_line(s, ERROR, (x, top - 4), (x, bottom + 4), 2)
+    draw_line(s, INK, (x, top - 4), (x, bottom + 4), 1)  # the makespan is a fact, not a problem
 
 
 def trace_sentence(rec) -> tuple[str, str]:

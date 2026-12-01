@@ -68,12 +68,11 @@ def button(st: ViewState, s, rect, label, action, value=None, kind="secondary") 
 # header: logo, title, scenario, clock, page tabs, stats, plan steps
 # ---------------------------------------------------------------------------------------------
 def draw_logo(s, x, y):
-    """Dark tile with a cooking pot (drawn, so no image file is needed)."""
-    draw_rect(s, INK, (x, y, 42, 42), border_radius=10)
-    draw_rect(s, SURFACE, (x + 11, y + 21, 20, 11), 2, border_bottom_left_radius=4, border_bottom_right_radius=4)
-    draw_line(s, SURFACE, (x + 7, y + 21), (x + 35, y + 21), 2)
-    for sx in (x + 17, x + 25):
-        draw_line(s, SURFACE, (sx, y + 11), (sx, y + 16), 2)
+    """The mark: a cooking pot with two wisps of steam, drawn in the turmeric accent (no tile)."""
+    draw_rect(s, ACCENT, (x + 6, y + 20, 30, 15), border_bottom_left_radius=7, border_bottom_right_radius=7)
+    draw_line(s, ACCENT, (x + 2, y + 20), (x + 40, y + 20), 3)
+    for sx in (x + 16, x + 26):
+        draw_line(s, ACCENT, (sx, y + 7), (sx, y + 14), 2)
 
 
 def draw_header(st: ViewState, s):
@@ -126,8 +125,11 @@ def draw_header(st: ViewState, s):
             parts.append(f"{r.motion.collisions} collisions")
         parts.append(f"{len(r.accepted)} accepted · {len(r.diagnoses)} rejected")
         cx = W - M
-        for part in reversed(parts):
-            cx = chip(s, part, (cx, 64), anchor="topright").x - 8
+        for i, part in enumerate(reversed(parts)):
+            if i:  # a short vertical rule between stat groups, so they don't run together
+                draw_line(s, HAIRLINE, (cx - 2, 70), (cx - 2, 82))
+                cx -= 14
+            cx = chip(s, part, (cx, 64), anchor="topright").x - 12
 
     # plan steps: initial plan, then one per disruption
     x = caps(s, "Plan", (M, 117), 12).right + 12

@@ -22,9 +22,10 @@ BELIEF_ROW = 44
 PRIOR = 0.05
 
 VARS = {  # belief variable -> (name, what it means, colour)
-    "stove_ok": ("Stove", "a cooking station is disrupted", STATION_STYLE["stove"][1]),
-    "road_ok": ("Road", "a delivery road is disrupted", hex_rgb("#4A6FA5")),
-    "supply_ok": ("Supply", "ingredient stock is short", STATION_STYLE["storage"][1]),
+    # one hue (the accent) plus two neutrals: the series are told apart without a rainbow
+    "stove_ok": ("Stove", "a cooking station is disrupted", ACCENT),
+    "road_ok": ("Road", "a delivery road is disrupted", INK),
+    "supply_ok": ("Supply", "ingredient stock is short", FAINT),
 }
 
 _CACHE: dict = {}

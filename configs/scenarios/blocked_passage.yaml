@@ -1,0 +1,8 @@
+extends: base.yaml
+name: Blocked passage
+description: >
+  A fallen shelf blocks a kitchen aisle. Agents must find new collision-free paths (space-time A*)
+  around the blocked cells.
+events:
+  - {kind: block_cell, cell: [2, 6], label: "Fallen shelf blocks aisle cell (2, 6)"}
+  - {kind: block_cell, cell: [4, 8], label: "Spill blocks cell (4, 8)"}

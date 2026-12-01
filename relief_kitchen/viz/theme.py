@@ -1,8 +1,15 @@
 """Colours, fonts and small drawing helpers for the visualiser.
 
-"Web console" style: a cool grey ground, white cards with a 1px border, ink text, IBM Plex Sans
-for words and IBM Plex Mono for ids, clocks and times. Colour goes on data (orders, station
-zones) and on problems (brick red); the accent blue marks selection.
+Quiet working-screen style: a neutral ground, white cards with a 1px border and an 8px radius, ink
+text in three greys that all pass 4.5:1, IBM Plex Sans for words and IBM Plex Mono only for ids,
+clocks and times. Labels are sentence case, never tracked capitals.
+
+Colour is spent on data only:
+  * one hue, turmeric (the colour of the dal and khichdi the kitchen cooks), marks "now", the
+    selection, belief meters and anything that changed;
+  * muted order colours tell orders apart (identity, not status);
+  * HACCP colours appear only on the station tiles of the kitchen floor;
+  * brick red means a problem: a failed station, a rejected order, a belief above threshold.
 """
 
 from __future__ import annotations
@@ -19,45 +26,47 @@ def hex_rgb(h: str) -> tuple[int, int, int]:
     return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
 
 
-PAPER = hex_rgb("#F1F2F4")  # the ground behind cards
+PAPER = hex_rgb("#F2F3F3")  # the ground behind cards (a steel counter, not cream)
 SURFACE = hex_rgb("#FFFFFF")  # cards
-BAND = hex_rgb("#F7F8F9")  # alternate table / chart rows
-HAIRLINE = hex_rgb("#DCDFE5")  # card borders and section rules
-DIVIDER = hex_rgb("#E6E8EC")  # rules between rows inside a card
-GRID = hex_rgb("#E6E8EC")
-BORDER = hex_rgb("#C9CDD5")  # outlines of pills and secondary buttons
-INK = hex_rgb("#14161B")
-SUBTLE = hex_rgb("#3D4350")  # secondary text that still reads as content
-MUTED = hex_rgb("#596070")  # labels and captions
-FAINT = hex_rgb("#7A808C")  # ticks and the quietest notes
-ACCENT = hex_rgb("#2F5FB3")
-ERROR = hex_rgb("#B4360F")
-OK = hex_rgb("#3B7F4C")
-HIGHLIGHT = hex_rgb("#E6E8EC")
-MAP_BG = hex_rgb("#E4E6EA")  # the inset the kitchen floor sits in
-WALL = hex_rgb("#D3D6DC")
-ROAD = hex_rgb("#CDD1D8")
-PATH_DOT = hex_rgb("#9AA1AE")
-HATCH_A, HATCH_B, HATCH_EDGE = hex_rgb("#F6DAD5"), hex_rgb("#E8BDB5"), hex_rgb("#8E2F25")  # out of service
+BAND = hex_rgb("#F7F7F8")  # alternate chart rows
+HAIRLINE = hex_rgb("#E4E5E7")  # card borders and section rules
+DIVIDER = hex_rgb("#EEEFF0")  # rules between rows inside a card
+GRID = hex_rgb("#EEEFF0")
+BORDER = hex_rgb("#D1D4D8")  # outlines of controls (one step darker than cards)
+INK = hex_rgb("#15171A")
+SUBTLE = hex_rgb("#40454C")  # secondary text that still reads as content
+MUTED = hex_rgb("#5E636A")  # labels and captions (6.0:1 on white)
+FAINT = hex_rgb("#6A6F76")  # ticks and the quietest notes (5.1:1 on white)
+ACCENT = hex_rgb("#9A5B05")  # turmeric: now, selection, the main data element (5.4:1 on white)
+ERROR = hex_rgb("#B23A1E")
+OK = hex_rgb("#2F7A4E")
+HIGHLIGHT = hex_rgb("#EEEFF0")
+MAP_BG = hex_rgb("#ECEDEE")  # the inset the kitchen floor sits in (walls)
+WALL = hex_rgb("#DADCDF")
+ROAD = hex_rgb("#D3D6DA")
+PATH_DOT = hex_rgb("#A3A8AF")
+HATCH_A, HATCH_B, HATCH_EDGE = hex_rgb("#F7E1DC"), hex_rgb("#EAC3BA"), hex_rgb("#8E2F25")  # out of service
 
-ORDER_COLORS = [hex_rgb(c) for c in ("#C2412F", "#2F5FB3", "#9A6A0B", "#3B7F4C", "#7D5C8C", "#2E8784",
-                                      "#8C6A4F", "#5E7C8A")]
+# muted, well-separated identity colours for orders; no red (red is for problems) and no ochre
+# (ochre would read as the turmeric accent)
+ORDER_COLORS = [hex_rgb(c) for c in ("#3D6AA8", "#2A7F7A", "#A84B6B", "#5B7F3A", "#2F6E8E", "#56677A",
+                                      "#3F5F8F", "#8C5A7A")]
 
 # Station colours follow HACCP colour coding used in commercial kitchens: brown for stores / root
 # vegetables, green for vegetable prep, yellow for cooked ready-to-eat food (packing), purple for
 # allergen-free. The stove zone uses warm red as on kitchen floor plans.
 # station type -> (fill, outline / strong colour)
 STATION_STYLE = {
-    "storage": (hex_rgb("#EBD7C1"), hex_rgb("#9C6B3F")),
-    "prep": (hex_rgb("#D3E9D8"), hex_rgb("#3B7F4C")),
-    "stove": (hex_rgb("#F4D3CD"), hex_rgb("#B8443A")),
-    "packaging": (hex_rgb("#F3E7AE"), hex_rgb("#9A7B12")),
-    "dispatch": (hex_rgb("#D4E0ED"), hex_rgb("#40608A")),
+    "storage": (hex_rgb("#EFE4D8"), hex_rgb("#8C6440")),
+    "prep": (hex_rgb("#DDEDE1"), hex_rgb("#3E7A52")),
+    "stove": (hex_rgb("#F6E0DB"), hex_rgb("#A5473B")),
+    "packaging": (hex_rgb("#F2EBC9"), hex_rgb("#86691A")),
+    "dispatch": (hex_rgb("#DFE7F0"), hex_rgb("#46658C")),
 }
-STATION_BUSY = {"storage": hex_rgb("#E2C4A3"), "prep": hex_rgb("#B3DABD"), "stove": hex_rgb("#ECB3A9"),
-                "packaging": hex_rgb("#EAD678"), "dispatch": hex_rgb("#B7CBE2")}
-ZONE_TINT = {"storage": hex_rgb("#F4EADF"), "prep": hex_rgb("#E7F2E9"), "stove": hex_rgb("#F9E7E4"),
-             "packaging": hex_rgb("#FAF5DD"), "dispatch": hex_rgb("#E6ECF4")}
+STATION_BUSY = {"storage": hex_rgb("#E3CFB8"), "prep": hex_rgb("#BEDDC6"), "stove": hex_rgb("#EDC1B8"),
+                "packaging": hex_rgb("#E7D98F"), "dispatch": hex_rgb("#C2D2E5")}
+# the floor itself is one plain surface: zones are named, not painted
+ZONE_TINT = {k: SURFACE for k in ("storage", "prep", "stove", "packaging", "dispatch")}
 STATION_NAME = {"storage": "Storage shelf", "prep": "Prep counter", "stove": "Stove",
                 "packaging": "Packing table", "dispatch": "Dispatch door"}
 ZONE_NAME = {"storage": "Storage zone", "prep": "Preparation zone", "stove": "Cooking zone",
@@ -172,27 +181,23 @@ def wrap(s: str, size: int, width: int) -> list[str]:
 
 
 def section(surf, x, y, title, caption=""):
-    """Small uppercase section label with an optional muted caption after it."""
-    r = text(surf, title.upper(), (x, y), 11, INK, True)
+    """Small sentence-case section label with an optional muted caption after it."""
+    r = text(surf, title, (x, y), 12, INK, True)
     if caption:
         text(surf, caption, (r.right + 10, y), 11, FAINT)
 
 
-def caps(surf, s, pos, size=11, color=MUTED, anchor="topleft", weight="semibold") -> pygame.Rect:
-    """Small uppercase label with 0.08em letter spacing (the console's section labels)."""
-    s = str(s).upper()
-    gap = size * 0.08
-    width = sum(text_width(ch, size, weight=weight) for ch in s) + gap * max(0, len(s) - 1)
-    box = pygame.Rect(0, 0, round(width), round(font(size, weight=weight).get_height() / S))
-    setattr(box, anchor, (round(pos[0]), round(pos[1])))
-    x = box.x
-    for ch in s:
-        text(surf, ch, (x, box.y), size, color, weight=weight)
-        x += text_width(ch, size, weight=weight) + gap
-    return box
+def caps(surf, s, pos, size=12, color=MUTED, anchor="topleft", weight="regular") -> pygame.Rect:
+    """Small grey label, sentence case, no letter spacing (column headers, kickers, zone names).
+
+    The name is historical: these used to be tracked capitals, which read as costume on a working
+    screen. The first letter is capitalised; the rest is kept as written."""
+    s = str(s)
+    s = s[:1].upper() + s[1:]
+    return text(surf, s, pos, max(12, size), color, anchor=anchor, weight=None if weight == "semibold" else weight)
 
 
-def card(surf, r, fill=SURFACE, border=HAIRLINE, radius=12):
+def card(surf, r, fill=SURFACE, border=HAIRLINE, radius=8):
     """White card with a 1px border (no shadow)."""
     draw_rect(surf, fill, r, border_radius=radius)
     draw_rect(surf, border, r, 1, border_radius=radius)
@@ -216,9 +221,9 @@ def pill_width(label: str, num: str = "") -> float:
 def pill(surf, x, y, label, num="", active=False) -> pygame.Rect:
     """Rounded plan-step pill: mono number, then the label. Active is filled ink."""
     r = pygame.Rect(round(x), round(y), round(pill_width(label, num)), 24)
-    draw_rect(surf, INK if active else SURFACE, r, border_radius=12)
+    draw_rect(surf, INK if active else SURFACE, r, border_radius=6)
     if not active:
-        draw_rect(surf, BORDER, r, 1, border_radius=12)
+        draw_rect(surf, BORDER, r, 1, border_radius=6)
     colour = SURFACE if active else SUBTLE
     tx = r.x + 12
     if num:
@@ -228,12 +233,11 @@ def pill(surf, x, y, label, num="", active=False) -> pygame.Rect:
 
 
 def chip(surf, s, pos, anchor="topleft") -> pygame.Rect:
-    """Grey rounded mono chip (header stats)."""
-    w = text_width(s, 12, mono=True) + 20
+    """Plain grey header stat: text only, no box (it is information, not a control)."""
+    w = text_width(s, 13)
     r = pygame.Rect(0, 0, round(w), 24)
     setattr(r, anchor, (round(pos[0]), round(pos[1])))
-    draw_rect(surf, PAPER, r, border_radius=6)
-    text(surf, s, (r.x + 10, r.centery), 12, SUBTLE, anchor="midleft", mono=True)
+    text(surf, s, (r.x, r.centery), 13, MUTED, anchor="midleft")
     return r
 
 

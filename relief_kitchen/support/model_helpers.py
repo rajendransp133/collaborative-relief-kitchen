@@ -4,6 +4,7 @@ heuristics, solving a model and decoding its solution into tasks and deliveries.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 
 from ..algorithms.csp import solve
 from ..algorithms.grid_search import bfs_distances
@@ -94,9 +95,15 @@ def effective_batch_size(sc: Scenario, variants: list[Recipe]) -> int:
 # ---------------------------------------------------------------------------------------------
 # solving and decoding
 # ---------------------------------------------------------------------------------------------
-def solve_model(m: KitchenModel, hints: dict | None = None, node_limit: int = 3_000, keep=None) -> SolveResult:
-    """Solve the model's CSP; `keep(constraint)` optionally drops constraints (used by diagnosis)."""
+def solve_model(m: KitchenModel, hints: dict | None = None, node_limit: int = 3_000, keep=None,
+                pin: dict | None = None) -> SolveResult:
+    """Solve the model's CSP; `keep(constraint)` optionally drops constraints (used by diagnosis).
+
+    `pin {var: value}` fixes variables to one value (used by plan repair: untouched steps stay put).
+    A pinned value that is no longer in the variable's domain is ignored."""
     csp = m.csp if keep is None else subset(m.csp, keep)
+    if pin:
+        csp = replace(csp, domains={v: [pin[v]] if v in pin and pin[v] in d else d for v, d in csp.domains.items()})
     return solve(csp, node_limit=node_limit, value_order=value_order(m), var_key=phase_key, hints=hints)
 
 

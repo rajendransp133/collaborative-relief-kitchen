@@ -196,7 +196,7 @@ def draw_vehicle_card(st, s, r, top):
         state = f"{vehicle_leg(st.minute, now)} · {now.order}" if now else "at the kitchen"
         text(s, fit(state, 13, 200), (right, y + 10), 13, SUBTLE if now else MUTED, anchor="topright")
         bar = pygame.Rect(x, y + 36, right - x - 70, 5)
-        meter(s, bar, busy / day if day else 0, OK)
+        meter(s, bar, busy / day if day else 0, ACCENT)
         text(s, f"{busy:.0f} min", (right, bar.centery), 12, MUTED, anchor="midright", mono=True)
         y += VEHICLE_ROW
 

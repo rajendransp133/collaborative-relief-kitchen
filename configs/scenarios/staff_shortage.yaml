@@ -1,0 +1,8 @@
+extends: base.yaml
+name: Staff shortage
+description: >
+  Unavailable staff: cook Anu has to leave, then robot R2 breaks down. Their tasks are covered by
+  teammates with the same skills; anything that no longer fits is blamed on staff.
+events:
+  - {kind: agent_off, agent: Anu, label: "Cook Anu is called away"}
+  - {kind: agent_off, agent: R2, label: "Robot R2 breaks down"}

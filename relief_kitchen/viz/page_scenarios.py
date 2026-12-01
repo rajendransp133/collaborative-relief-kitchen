@@ -37,7 +37,7 @@ def draw_row(st: ViewState, s, sc, row, first):
                  weight="semibold")
         disc(s, ACCENT if st.busy else OK, (t.x - 12, t.centery), 4)
 
-    text(s, sc.name, (x, row.centery - 2), 20, INK, anchor="bottomleft", weight="semibold")
+    text(s, sc.name, (x, row.centery - 1), 16, INK, anchor="bottomleft", weight="semibold")
     events = " · ".join(ev.label or ev.kind for ev in sc.events)
     text(s, fit(events, 14, facts.x - x - 40) if events else "No disruptions", (x, row.centery + 4), 14,
          SUBTLE if events else MUTED)

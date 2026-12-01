@@ -13,6 +13,7 @@ import argparse
 
 from relief_kitchen.algorithms.planner import run_timeline
 from .belief import Belief
+from .order_risk import order_success, provenance
 from .timeline import belief_timeline
 
 
@@ -48,6 +49,18 @@ def main(argv=None) -> None:
             print("\n  Contingency recommendations:")
             for line in step.contingencies:
                 print(f"    {line}")
+
+        print("\n  Facts and their provenance (confirmed / estimated / forecast):")
+        for f in provenance(results[0].scenario, res):
+            print(f"    [{f.status:<9}] {f.name:<28} {f.detail}")
+        print("\n  P(order succeeds) = product of its factors:")
+        for r in order_success(results[0].scenario, res, step.probs):
+            flag = "  <- HIGH RISK" if r.contingency else ""
+            print(f"    {r.order}: {r.p_success:.2f}{flag}")
+            for name, p, why in r.factors:
+                print(f"        {name:<18} {p:.2f}   {why}")
+            for action in r.contingency:
+                print(f"        contingency -> {action}")
 
 
 if __name__ == "__main__":

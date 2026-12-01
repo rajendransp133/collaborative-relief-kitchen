@@ -1,0 +1,18 @@
+extends: base.yaml
+name: Combined disaster day
+description: >
+  The full story from the project brief: 200 meals are ordered, then Shelter A reports 80 more people,
+  stove C2 fails, the rice stock turns out to be short, road R7 to the hospital is blocked and an
+  urgent medical order arrives. The plan is repaired after every event, and every order that cannot
+  be served as requested is explained.
+network:
+  roads:
+    R14: [J3, hospital, 30]
+events:
+  - {kind: demand_surge, order: O2, extra: 80, label: "Shelter A reports 80 more people"}
+  - {kind: fail_station, station: C2, label: "Stove C2 fails"}
+  - {kind: set_stock, shelf: S1, ingredient: rice, kg: 8, label: "Rice re-counted: only 8 kg on S1"}
+  - {kind: close_road, road: R7, label: "Landslide blocks R7 (J4 - hospital)"}
+  - kind: add_order
+    label: "Urgent medical order: 30 soft meals for the hospital by 12:00"
+    order: {id: O4, destination: hospital, meals: 30, diet: [soft], deadline: "12:00", priority: 3}
